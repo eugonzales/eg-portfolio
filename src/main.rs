@@ -12,7 +12,6 @@ use axum::{
     routing::{get, post},
 };
 use tokio::net::TcpListener;
-use tower_http::services::ServeDir;
 
 use crate::{
     contact::RateLimiter,
@@ -43,7 +42,7 @@ fn build_app(state: Arc<AppState>) -> Router {
             "/tech-stack.html",
             get(|| async { Redirect::permanent("/tech-stack") }),
         )
-        .nest_service("/static", ServeDir::new("static"))
+        .route("/static/{*path}", get(routes::static_file))
         .with_state(state)
 }
 
@@ -295,6 +294,36 @@ mod tests {
                 Some(target),
             );
         }
+    }
+
+    #[tokio::test]
+    async fn embedded_static_files_have_content_type_and_cache_headers() {
+        use axum::http::{StatusCode, header};
+
+        for (path, expected_content_type) in [
+            ("/static/styles.css", "text/css"),
+            ("/static/assets/technology-logos/rust.svg", "image/svg+xml"),
+        ] {
+            let response = get_response(path).await;
+            assert_eq!(response.status(), StatusCode::OK);
+            assert_eq!(
+                response
+                    .headers()
+                    .get(header::CONTENT_TYPE)
+                    .and_then(|value| value.to_str().ok()),
+                Some(expected_content_type),
+            );
+            assert_eq!(
+                response
+                    .headers()
+                    .get(header::CACHE_CONTROL)
+                    .and_then(|value| value.to_str().ok()),
+                Some("public, max-age=86400"),
+            );
+        }
+
+        let missing = get_response("/static/assets/not-found.svg").await;
+        assert_eq!(missing.status(), StatusCode::NOT_FOUND);
     }
 
     #[tokio::test]

@@ -5,11 +5,16 @@ use std::{
 
 use axum::{
     Form, Json,
-    extract::{ConnectInfo, Path, State},
+    extract::{ConnectInfo, Extension, Path, State},
     http::{HeaderValue, StatusCode, header},
     response::{IntoResponse, Response},
 };
+use rust_embed::RustEmbed;
 use serde::Serialize;
+
+#[derive(RustEmbed)]
+#[folder = "public/static/"]
+struct StaticAssets;
 
 use crate::{
     contact::{ContactFormView, ContactSubmission},
@@ -35,10 +40,32 @@ pub struct ContactApiResponse {
     pub message: String,
 }
 
-fn client_ip(connect_info: Option<ConnectInfo<SocketAddr>>) -> IpAddr {
-    connect_info.map_or(IpAddr::V4(Ipv4Addr::LOCALHOST), |ConnectInfo(addr)| {
-        addr.ip()
-    })
+/// Serves a compile-time embedded file from `/static/{path}`.
+pub async fn static_file(Path(path): Path<String>) -> Response {
+    let Some(asset) = StaticAssets::get(&path) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+
+    let content_type = mime_guess::from_path(&path)
+        .first_or_octet_stream()
+        .to_string();
+    let mut response = Response::new(axum::body::Body::from(asset.data.into_owned()));
+    response.headers_mut().insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_str(&content_type).expect("mime_guess returns valid MIME types"),
+    );
+    response.headers_mut().insert(
+        header::CACHE_CONTROL,
+        HeaderValue::from_static("public, max-age=86400"),
+    );
+    response
+}
+
+fn client_ip(connect_info: Option<Extension<ConnectInfo<SocketAddr>>>) -> IpAddr {
+    connect_info.map_or(
+        IpAddr::V4(Ipv4Addr::LOCALHOST),
+        |Extension(ConnectInfo(addr))| addr.ip(),
+    )
 }
 
 fn render_home_with_contact(
@@ -116,7 +143,7 @@ pub async fn api_project_detail(
 /// Validates, rate-limits, and accepts JSON contact submissions (`POST /api/contact`).
 pub async fn api_contact(
     State(state): State<Arc<AppState>>,
-    connect_info: Option<ConnectInfo<SocketAddr>>,
+    connect_info: Option<Extension<ConnectInfo<SocketAddr>>>,
     Json(submission): Json<ContactSubmission>,
 ) -> Result<Json<ContactApiResponse>, AppError> {
     let validated = submission.validate()?;
@@ -145,7 +172,7 @@ pub async fn api_contact(
 /// Handles progressive-enhancement HTML form submissions (`POST /contact`).
 pub async fn submit_contact_form(
     State(state): State<Arc<AppState>>,
-    connect_info: Option<ConnectInfo<SocketAddr>>,
+    connect_info: Option<Extension<ConnectInfo<SocketAddr>>>,
     Form(submission): Form<ContactSubmission>,
 ) -> Result<Response, AppError> {
     let ip = client_ip(connect_info);
