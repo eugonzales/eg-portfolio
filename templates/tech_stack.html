@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block head_extra %}
+    <meta name="description" content="A categorized list of technologies and tools used by Eugene Gonzales." />
+{% endblock %}
+
+{% block title %}Full Tech Stack | Eugene Gonzales{% endblock %}
+
+{% block content %}
+    <main class="page-content tech-stack-page">
+      <a class="tech-stack-back-link" href="/"><span aria-hidden="true">‹</span> Back to Home</a>
+      <h1>Full Tech Stack</h1>
+      <p class="tech-stack-intro">Tools and technologies I have used across development, IT support, automation, and digital marketing.</p>
+
+      {% for category in categories %}
+      <section class="tech-stack-category" aria-labelledby="{{ category.id }}">
+        <h2 id="{{ category.id }}">{{ category.title }}</h2>
+        <div class="technology-list">
+          {% for item in category.items %}
+          <span><img src="/static/assets/technology-logos/{{ item.icon }}" alt="" aria-hidden="true">{{ item.name }}</span>
+          {% endfor %}
+        </div>
+      </section>
+      {% endfor %}
+
+      <footer class="site-footer tech-stack-footer">
+        <p>Keep learning. Keep building.</p>
+        <span>Eugene Gonzales · Pagadian City, Philippines</span>
+      </footer>
+    </main>
+{% endblock %}
+
+{% block scripts %}{% endblock %}
