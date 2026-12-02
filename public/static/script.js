@@ -122,3 +122,79 @@ if (projectSlideshow) {
     { passive: true },
   );
 }
+
+const contactForm = document.querySelector("#contact-form");
+
+if (contactForm) {
+  const statusEl = contactForm.querySelector(".contact-form-status");
+  const submitBtn = contactForm.querySelector(".contact-submit");
+
+  const setFieldErrors = (fields = {}) => {
+    ["name", "email", "message"].forEach((fieldName) => {
+      const errorEl = contactForm.querySelector(`[data-error-for="${fieldName}"]`);
+      const wrapper = errorEl?.closest(".contact-field");
+      const message = fields[fieldName] || "";
+
+      if (errorEl) {
+        errorEl.textContent = message;
+      }
+      if (wrapper) {
+        wrapper.classList.toggle("is-invalid", Boolean(message));
+      }
+    });
+  };
+
+  contactForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    setFieldErrors();
+
+    if (statusEl) {
+      statusEl.textContent = "";
+      statusEl.classList.remove("is-success", "is-error");
+    }
+    if (submitBtn) {
+      submitBtn.disabled = true;
+    }
+
+    const formData = new FormData(contactForm);
+    const payload = {
+      name: String(formData.get("name") ?? ""),
+      email: String(formData.get("email") ?? ""),
+      message: String(formData.get("message") ?? ""),
+    };
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await response.json();
+
+      if (response.ok) {
+        contactForm.reset();
+        if (statusEl) {
+          statusEl.textContent = data.message;
+          statusEl.classList.add("is-success");
+        }
+      } else {
+        if (data.fields) {
+          setFieldErrors(data.fields);
+        }
+        if (statusEl) {
+          statusEl.textContent = data.error || "Unable to send your message.";
+          statusEl.classList.add("is-error");
+        }
+      }
+    } catch {
+      if (statusEl) {
+        statusEl.textContent = "Network error while sending your message. Please try again.";
+        statusEl.classList.add("is-error");
+      }
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+      }
+    }
+  });
+}

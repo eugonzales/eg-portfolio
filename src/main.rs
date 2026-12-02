@@ -1,16 +1,35 @@
+mod contact;
 mod data;
+mod error;
 mod routes;
 mod templates;
 
-use axum::{Router, response::Redirect, routing::get};
+use std::{net::SocketAddr, sync::Arc};
+
+use axum::{
+    Router,
+    response::Redirect,
+    routing::{get, post},
+};
 use tokio::net::TcpListener;
 use tower_http::services::ServeDir;
 
-fn build_app() -> Router {
+use crate::{
+    contact::RateLimiter,
+    data::{AppState, load_portfolio},
+};
+
+const DEFAULT_DATA_PATH: &str = "content/portfolio.toml";
+
+fn build_app(state: Arc<AppState>) -> Router {
     Router::new()
         .route("/", get(routes::home))
+        .route("/contact", post(routes::submit_contact_form))
         .route("/projects/{slug}", get(routes::project_detail))
         .route("/tech-stack", get(routes::tech_stack))
+        .route("/api/projects", get(routes::api_projects))
+        .route("/api/projects/{slug}", get(routes::api_project_detail))
+        .route("/api/contact", post(routes::api_contact))
         .route("/index.html", get(|| async { Redirect::permanent("/") }))
         .route(
             "/han12.html",
@@ -25,10 +44,22 @@ fn build_app() -> Router {
             get(|| async { Redirect::permanent("/tech-stack") }),
         )
         .nest_service("/static", ServeDir::new("static"))
+        .with_state(state)
 }
 
 #[tokio::main]
 async fn main() {
+    let data_path =
+        std::env::var("PORTFOLIO_DATA_PATH").unwrap_or_else(|_| DEFAULT_DATA_PATH.to_string());
+    let portfolio = load_portfolio(&data_path).unwrap_or_else(|err| {
+        eprintln!("Startup error: {err}");
+        std::process::exit(1);
+    });
+    let state = Arc::new(AppState {
+        portfolio,
+        rate_limiter: RateLimiter::default(),
+    });
+
     let host = std::env::var("HOST").unwrap_or_else(|_| "127.0.0.1".to_string());
     let port = std::env::var("PORT").unwrap_or_else(|_| "3000".to_string());
     let addr = format!("{host}:{port}");
@@ -38,33 +69,66 @@ async fn main() {
         .unwrap_or_else(|err| panic!("failed to bind {addr}: {err}"));
 
     println!("Listening on http://{addr}");
-    axum::serve(listener, build_app())
-        .await
-        .expect("server exited with error");
+    axum::serve(
+        listener,
+        build_app(state).into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .await
+    .expect("server exited with error");
 }
 
 #[cfg(test)]
 mod tests {
+    use std::{
+        net::{IpAddr, Ipv4Addr},
+        sync::Arc,
+        time::{Duration, Instant},
+    };
+
     use askama::Template;
 
     use crate::{
-        data::{
-            CERTIFICATIONS, DETAIL_NAV, EDUCATION, EXPERIENCES, HOME_NAV, PROJECTS, STATS,
-            TECH_CATEGORIES, TECH_MARQUEE_ROWS, TECH_STACK_NAV, find_project_detail,
-        },
+        contact::{ContactFormView, ContactSubmission, RateLimiter},
+        data::{AppState, DataLoadError, load_portfolio},
         templates::{IndexTemplate, ProjectDetailTemplate, TechStackTemplate},
     };
 
+    fn test_state() -> Arc<AppState> {
+        let portfolio =
+            load_portfolio(super::DEFAULT_DATA_PATH).expect("content/portfolio.toml should load");
+        Arc::new(AppState {
+            portfolio,
+            rate_limiter: RateLimiter::default(),
+        })
+    }
+
+    #[test]
+    fn loads_portfolio_toml_and_rejects_missing_file() {
+        let state = test_state();
+        assert_eq!(state.portfolio.experiences.len(), 3);
+        assert_eq!(state.portfolio.projects.len(), 5);
+        assert_eq!(state.portfolio.project_details.len(), 2);
+        assert_eq!(state.portfolio.tech_categories.len(), 8);
+
+        let missing = load_portfolio("content/does-not-exist.toml");
+        assert!(matches!(missing, Err(DataLoadError::Io { .. })));
+    }
+
     #[test]
     fn renders_home_template_with_all_sections() {
+        let state = test_state();
+        let portfolio = &state.portfolio;
+        let contact = ContactFormView::default();
+
         let html = IndexTemplate {
-            nav: &HOME_NAV,
-            stats: STATS,
-            experiences: EXPERIENCES,
-            projects: PROJECTS,
-            tech_marquee_rows: TECH_MARQUEE_ROWS,
-            certifications: CERTIFICATIONS,
-            education: &EDUCATION,
+            nav: &portfolio.home_nav,
+            stats: &portfolio.stats,
+            experiences: &portfolio.experiences,
+            projects: &portfolio.projects,
+            tech_marquee_rows: &portfolio.tech_marquee_rows,
+            certifications: &portfolio.certifications,
+            education: &portfolio.education,
+            contact: &contact,
         }
         .render()
         .expect("index template should render");
@@ -76,17 +140,23 @@ mod tests {
         assert!(html.contains("/projects/omada"));
         assert!(html.contains("/tech-stack"));
         assert!(html.contains("Computer Systems Servicing"));
+        assert!(html.contains("id=\"contact-form\""));
     }
 
     #[test]
     fn renders_known_project_details_and_rejects_unknown_slug() {
+        let state = test_state();
+        let portfolio = &state.portfolio;
+
         for (slug, expected_title, expected_slides) in [
             ("han12", "Han12 Study Hub", "1 of 6"),
             ("omada", "Omada Network Setup", "1 of 4"),
         ] {
-            let project = find_project_detail(slug).expect("known slug must exist");
+            let project = portfolio
+                .find_project_detail(slug)
+                .expect("known slug must exist");
             let html = ProjectDetailTemplate {
-                nav: &DETAIL_NAV,
+                nav: &portfolio.detail_nav,
                 project,
             }
             .render()
@@ -97,14 +167,17 @@ mod tests {
             assert!(html.contains("/static/script.js?v=6"));
         }
 
-        assert!(find_project_detail("unknown").is_none());
+        assert!(portfolio.find_project_detail("unknown").is_none());
     }
 
     #[test]
     fn renders_tech_stack_template_without_script_tag() {
+        let state = test_state();
+        let portfolio = &state.portfolio;
+
         let html = TechStackTemplate {
-            nav: &TECH_STACK_NAV,
-            categories: TECH_CATEGORIES,
+            nav: &portfolio.tech_stack_nav,
+            categories: &portfolio.tech_categories,
         }
         .render()
         .expect("tech stack template should render");
@@ -118,6 +191,55 @@ mod tests {
         assert!(!html.contains("/static/script.js"));
     }
 
+    #[test]
+    fn validates_contact_submission_fields() {
+        let valid = ContactSubmission {
+            name: "  Alex Rivera  ".to_string(),
+            email: "  alex@example.com ".to_string(),
+            message: "  Interested in collaborating on an Axum project.  ".to_string(),
+        }
+        .validate()
+        .expect("valid submission should pass");
+        assert_eq!(valid.name, "Alex Rivera");
+        assert_eq!(valid.email, "alex@example.com");
+
+        let invalid = ContactSubmission {
+            name: "A".to_string(),
+            email: "not-an-email".to_string(),
+            message: "short".to_string(),
+        }
+        .validate()
+        .expect_err("invalid submission should fail");
+        assert!(invalid.name.is_some());
+        assert!(invalid.email.is_some());
+        assert!(invalid.message.is_some());
+    }
+
+    #[test]
+    fn rate_limiter_blocks_bursts_and_recovers_after_window() {
+        let limiter = RateLimiter::new(2, Duration::from_secs(60));
+        let ip = IpAddr::V4(Ipv4Addr::new(203, 0, 113, 10));
+        let start = Instant::now();
+
+        assert!(limiter.check_and_record_at(ip, start).is_ok());
+        assert!(
+            limiter
+                .check_and_record_at(ip, start + Duration::from_secs(5))
+                .is_ok()
+        );
+
+        let blocked = limiter
+            .check_and_record_at(ip, start + Duration::from_secs(10))
+            .expect_err("third request inside window should be blocked");
+        assert_eq!(blocked.retry_after_secs, 50);
+
+        assert!(
+            limiter
+                .check_and_record_at(ip, start + Duration::from_secs(61))
+                .is_ok()
+        );
+    }
+
     async fn get_response(path: &str) -> axum::response::Response {
         use axum::{body::Body, http::Request};
         use tower::ServiceExt;
@@ -127,7 +249,7 @@ mod tests {
             .body(Body::empty())
             .expect("request builder should succeed");
 
-        super::build_app()
+        super::build_app(test_state())
             .oneshot(request)
             .await
             .expect("router should be infallible")
@@ -173,5 +295,190 @@ mod tests {
                 Some(target),
             );
         }
+    }
+
+    #[tokio::test]
+    async fn api_projects_returns_json_list_detail_and_404() {
+        use axum::{
+            body::to_bytes,
+            http::{StatusCode, header},
+        };
+        use serde_json::Value;
+
+        let list_res = get_response("/api/projects").await;
+        assert_eq!(list_res.status(), StatusCode::OK);
+        assert_eq!(
+            list_res
+                .headers()
+                .get(header::CONTENT_TYPE)
+                .and_then(|v| v.to_str().ok()),
+            Some("application/json"),
+        );
+
+        let list_bytes = to_bytes(list_res.into_body(), usize::MAX)
+            .await
+            .expect("body should read");
+        let list_json: Value = serde_json::from_slice(&list_bytes).expect("valid JSON");
+        assert_eq!(list_json["count"], 5);
+        assert_eq!(list_json["projects"][0]["title"], "Han12 Study Hub");
+        assert_eq!(list_json["projects"][0]["artwork"], "han12");
+
+        let detail_res = get_response("/api/projects/han12").await;
+        assert_eq!(detail_res.status(), StatusCode::OK);
+        let detail_bytes = to_bytes(detail_res.into_body(), usize::MAX)
+            .await
+            .expect("body should read");
+        let detail_json: Value = serde_json::from_slice(&detail_bytes).expect("valid JSON");
+        assert_eq!(detail_json["slug"], "han12");
+        assert_eq!(detail_json["slides"].as_array().map(Vec::len), Some(6));
+
+        let missing_res = get_response("/api/projects/unknown").await;
+        assert_eq!(missing_res.status(), StatusCode::NOT_FOUND);
+        let missing_bytes = to_bytes(missing_res.into_body(), usize::MAX)
+            .await
+            .expect("body should read");
+        let missing_json: Value = serde_json::from_slice(&missing_bytes).expect("valid JSON");
+        assert_eq!(missing_json["error"], "project 'unknown' not found");
+    }
+
+    #[tokio::test]
+    async fn api_contact_validates_and_rate_limits() {
+        use axum::{
+            body::{Body, to_bytes},
+            http::{Method, Request, StatusCode, header},
+        };
+        use serde_json::{Value, json};
+        use tower::ServiceExt;
+
+        let app = super::build_app(test_state());
+
+        let invalid_req = Request::builder()
+            .method(Method::POST)
+            .uri("/api/contact")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(
+                json!({ "name": "", "email": "bad", "message": "hi" }).to_string(),
+            ))
+            .expect("request builder should succeed");
+
+        let invalid_res = app
+            .clone()
+            .oneshot(invalid_req)
+            .await
+            .expect("router should be infallible");
+        assert_eq!(invalid_res.status(), StatusCode::UNPROCESSABLE_ENTITY);
+
+        let invalid_bytes = to_bytes(invalid_res.into_body(), usize::MAX)
+            .await
+            .expect("body should read");
+        let invalid_json: Value = serde_json::from_slice(&invalid_bytes).expect("valid JSON");
+        assert_eq!(invalid_json["fields"]["name"], "Please enter your name.");
+        assert_eq!(
+            invalid_json["fields"]["email"],
+            "Please enter a valid email address."
+        );
+        assert_eq!(
+            invalid_json["fields"]["message"],
+            "Message must be at least 10 characters."
+        );
+
+        let valid_payload = json!({
+            "name": "Eugene Tester",
+            "email": "tester@example.com",
+            "message": "Testing valid contact submission and rate limiting."
+        })
+        .to_string();
+
+        for attempt in 0..3 {
+            let req = Request::builder()
+                .method(Method::POST)
+                .uri("/api/contact")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(valid_payload.clone()))
+                .expect("request builder should succeed");
+
+            let res = app
+                .clone()
+                .oneshot(req)
+                .await
+                .expect("router should be infallible");
+            assert_eq!(
+                res.status(),
+                StatusCode::OK,
+                "attempt {attempt} should succeed"
+            );
+        }
+
+        let limited_req = Request::builder()
+            .method(Method::POST)
+            .uri("/api/contact")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(valid_payload))
+            .expect("request builder should succeed");
+
+        let limited_res = app
+            .oneshot(limited_req)
+            .await
+            .expect("router should be infallible");
+        assert_eq!(limited_res.status(), StatusCode::TOO_MANY_REQUESTS);
+        assert!(limited_res.headers().contains_key(header::RETRY_AFTER));
+    }
+
+    #[tokio::test]
+    async fn html_contact_form_renders_validation_errors_and_success() {
+        use axum::{
+            body::{Body, to_bytes},
+            http::{Method, Request, StatusCode, header},
+        };
+        use tower::ServiceExt;
+
+        let app = super::build_app(test_state());
+
+        let invalid_req = Request::builder()
+            .method(Method::POST)
+            .uri("/contact")
+            .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+            .body(Body::from("name=A&email=bad&message=short"))
+            .expect("request builder should succeed");
+
+        let invalid_res = app
+            .clone()
+            .oneshot(invalid_req)
+            .await
+            .expect("router should be infallible");
+        assert_eq!(invalid_res.status(), StatusCode::UNPROCESSABLE_ENTITY);
+
+        let invalid_html = String::from_utf8(
+            to_bytes(invalid_res.into_body(), usize::MAX)
+                .await
+                .expect("body should read")
+                .to_vec(),
+        )
+        .expect("utf-8 html");
+        assert!(invalid_html.contains("Name must be at least 2 characters."));
+        assert!(invalid_html.contains("Please enter a valid email address."));
+
+        let valid_req = Request::builder()
+            .method(Method::POST)
+            .uri("/contact")
+            .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+            .body(Body::from(
+                "name=Sam+Cruz&email=sam%40example.com&message=Hello+from+the+HTML+contact+form.",
+            ))
+            .expect("request builder should succeed");
+
+        let valid_res = app
+            .oneshot(valid_req)
+            .await
+            .expect("router should be infallible");
+        assert_eq!(valid_res.status(), StatusCode::OK);
+        let valid_html = String::from_utf8(
+            to_bytes(valid_res.into_body(), usize::MAX)
+                .await
+                .expect("body should read")
+                .to_vec(),
+        )
+        .expect("utf-8 html");
+        assert!(valid_html.contains("Thanks for reaching out!"));
     }
 }

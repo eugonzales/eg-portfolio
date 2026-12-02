@@ -219,6 +219,29 @@
               <span class="panel-arrow">›</span>
             </a>
           </div>
+          <form class="contact-form" id="contact-form" method="post" action="/contact#contact-form" novalidate>
+            <div class="contact-form-row">
+              <div class="contact-field{% if contact.errors.name.is_some() %} is-invalid{% endif %}">
+                <label for="contact-name">Name</label>
+                <input id="contact-name" name="name" type="text" autocomplete="name" placeholder="Your name" value="{{ contact.name }}" />
+                <p class="contact-field-error" data-error-for="name">{% if let Some(err) = contact.errors.name %}{{ err }}{% endif %}</p>
+              </div>
+              <div class="contact-field{% if contact.errors.email.is_some() %} is-invalid{% endif %}">
+                <label for="contact-email">Email</label>
+                <input id="contact-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" value="{{ contact.email }}" />
+                <p class="contact-field-error" data-error-for="email">{% if let Some(err) = contact.errors.email %}{{ err }}{% endif %}</p>
+              </div>
+            </div>
+            <div class="contact-field{% if contact.errors.message.is_some() %} is-invalid{% endif %}">
+              <label for="contact-message">Message</label>
+              <textarea id="contact-message" name="message" rows="4" placeholder="Tell me about your project or opportunity...">{{ contact.message }}</textarea>
+              <p class="contact-field-error" data-error-for="message">{% if let Some(err) = contact.errors.message %}{{ err }}{% endif %}</p>
+            </div>
+            <div class="contact-form-actions">
+              <p class="contact-form-status{% if contact.is_success %} is-success{% else if contact.status_message.is_some() %} is-error{% endif %}" role="status" aria-live="polite">{% if let Some(msg) = contact.status_message %}{{ msg }}{% endif %}</p>
+              <button class="contact-submit" type="submit">Send Message <span>›</span></button>
+            </div>
+          </form>
         </div>
 
         <footer class="site-footer">

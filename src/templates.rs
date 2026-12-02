@@ -4,55 +4,66 @@ use axum::{
     response::{Html, IntoResponse, Response},
 };
 
-use crate::data::{
-    Certification, NavConfig, ProjectCard, ProjectDetail, Stat, TechCategory, TechMarqueeRow,
-    TimelineEntry,
+use crate::{
+    contact::ContactFormView,
+    data::{
+        Certification, NavConfig, ProjectCard, ProjectDetail, Stat, TechCategory, TechMarqueeRow,
+        TimelineEntry,
+    },
+    error::AppError,
 };
 
-/// Wraps an Askama [`Template`] so Axum handlers can return it directly as an HTTP response.
-pub struct HtmlTemplate<T>(pub T);
+/// Renders an Askama [`Template`] into an HTTP response with the provided status code.
+///
+/// Rendering happens eagerly while borrowed template fields are still in scope,
+/// producing an owned [`Html<String>`] response with no `'static` requirement.
+///
+/// # Errors
+///
+/// Returns [`AppError::TemplateRender`] if Askama fails to render the template.
+pub fn render_template_with_status(
+    status: StatusCode,
+    template: &impl Template,
+) -> Result<Response, AppError> {
+    let html = template.render()?;
+    Ok((status, Html(html)).into_response())
+}
 
-impl<T> IntoResponse for HtmlTemplate<T>
-where
-    T: Template,
-{
-    fn into_response(self) -> Response {
-        match self.0.render() {
-            Ok(html) => Html(html).into_response(),
-            Err(err) => (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to render template: {err}"),
-            )
-                .into_response(),
-        }
-    }
+/// Renders an Askama [`Template`] with `200 OK`.
+///
+/// # Errors
+///
+/// Returns [`AppError::TemplateRender`] if Askama fails to render the template.
+pub fn render_template(template: &impl Template) -> Result<Response, AppError> {
+    render_template_with_status(StatusCode::OK, template)
 }
 
 /// Home page template rendered from `templates/index.html`.
 #[derive(Template)]
 #[template(path = "index.html")]
-pub struct IndexTemplate {
-    pub nav: &'static NavConfig,
-    pub stats: &'static [Stat],
-    pub experiences: &'static [TimelineEntry],
-    pub projects: &'static [ProjectCard],
-    pub tech_marquee_rows: &'static [TechMarqueeRow],
-    pub certifications: &'static [Certification],
-    pub education: &'static TimelineEntry,
+pub struct IndexTemplate<'a> {
+    pub nav: &'a NavConfig,
+    pub stats: &'a [Stat],
+    pub experiences: &'a [TimelineEntry],
+    pub projects: &'a [ProjectCard],
+    pub tech_marquee_rows: &'a [TechMarqueeRow],
+    pub certifications: &'a [Certification],
+    pub education: &'a TimelineEntry,
+    pub contact: &'a ContactFormView,
 }
 
 /// Shared slideshow detail template rendered from `templates/project_detail.html`.
 #[derive(Template)]
 #[template(path = "project_detail.html")]
-pub struct ProjectDetailTemplate {
-    pub nav: &'static NavConfig,
-    pub project: &'static ProjectDetail,
+pub struct ProjectDetailTemplate<'a> {
+    pub nav: &'a NavConfig,
+    pub project: &'a ProjectDetail,
 }
 
 /// Categorized tech stack page template rendered from `templates/tech_stack.html`.
 #[derive(Template)]
 #[template(path = "tech_stack.html")]
-pub struct TechStackTemplate {
-    pub nav: &'static NavConfig,
-    pub categories: &'static [TechCategory],
+pub struct TechStackTemplate<'a> {
+    pub nav: &'a NavConfig,
+    pub categories: &'a [TechCategory],
 }
