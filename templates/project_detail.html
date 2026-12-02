@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.title }} | Eugene Gonzales{% endblock %}
+
+{% block content %}
+    <main class="project-detail-main">
+      <a class="project-back-link" href="/#projects"><span aria-hidden="true">←</span> All projects</a>
+
+      <header class="project-detail-intro">
+        <p class="project-eyebrow">Portfolio project</p>
+        <h1>{{ project.title }}</h1>
+        <p>{{ project.summary }}</p>
+        <div class="project-tags">
+          {% for tag in project.tags %}<span>{{ tag }}</span>{% endfor %}
+        </div>
+      </header>
+
+      <section
+        class="project-slideshow"
+        aria-label="{{ project.slideshow_aria_label }}"
+        tabindex="0"
+      >
+        <div class="project-slide-stage">
+          {% for slide in project.slides %}
+          <figure class="project-slide{% if loop.first %} is-active{% endif %}" data-caption="{{ slide.caption }}" data-summary="{{ slide.summary }}" aria-hidden="{% if loop.first %}false{% else %}true{% endif %}">
+            <img src="/static/assets/{{ slide.image }}" alt="{{ slide.alt }}" />
+          </figure>
+          {% endfor %}
+        </div>
+
+        <div class="project-slide-controls">
+          <button class="project-slide-control" type="button" data-slide-step="-1" aria-label="Previous screenshot">← Previous</button>
+          <p class="project-slide-status">{% if let Some(first) = project.slides.first() %}1 of {{ project.slides.len() }} — {{ first.caption }}{% endif %}</p>
+          <button class="project-slide-control" type="button" data-slide-step="1" aria-label="Next screenshot">Next →</button>
+        </div>
+
+        <p class="project-slide-summary" aria-live="polite" aria-atomic="true">{% if let Some(first) = project.slides.first() %}{{ first.summary }}{% endif %}</p>
+
+        <div class="project-slide-dots" role="group" aria-label="Choose a screenshot">
+          {% for slide in project.slides %}
+          <button class="project-slide-dot" type="button" data-slide-index="{{ loop.index0 }}" aria-label="Show screenshot {{ loop.index }}: {{ slide.caption }}"{% if loop.first %} aria-current="true"{% endif %}></button>
+          {% endfor %}
+        </div>
+      </section>
+
+      <p class="project-detail-note">{{ project.note }}</p>
+    </main>
+{% endblock %}

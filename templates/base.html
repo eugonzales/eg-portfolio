@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {% block head_extra %}{% endblock %}
+    <title>{% block title %}Eugene Gonzales | Portfolio{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/styles.css?v=17" />
+  </head>
+  <body>
+    <header class="topbar">
+      <nav class="nav-shell" aria-label="Main navigation">
+        <a class="brand" href="{{ nav.brand_href }}" aria-label="{{ nav.brand_label }}">EG</a>
+        <div class="nav-links">
+          {% for link in nav.links %}
+          <a href="{{ link.href }}">{{ link.label }}</a>
+          {% endfor %}
+        </div>
+      </nav>
+    </header>
+
+    {% block content %}{% endblock %}
+
+    {% block scripts %}
+    <script src="/static/script.js?v=6"></script>
+    {% endblock %}
+  </body>
+</html>
