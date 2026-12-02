@@ -15,10 +15,8 @@ use tokio::net::TcpListener;
 
 use crate::{
     contact::RateLimiter,
-    data::{AppState, load_portfolio},
+    data::{AppState, load_embedded_portfolio, load_portfolio},
 };
-
-const DEFAULT_DATA_PATH: &str = "content/portfolio.toml";
 
 fn build_app(state: Arc<AppState>) -> Router {
     Router::new()
@@ -48,12 +46,12 @@ fn build_app(state: Arc<AppState>) -> Router {
 
 #[tokio::main]
 async fn main() {
-    let data_path =
-        std::env::var("PORTFOLIO_DATA_PATH").unwrap_or_else(|_| DEFAULT_DATA_PATH.to_string());
-    let portfolio = load_portfolio(&data_path).unwrap_or_else(|err| {
-        eprintln!("Startup error: {err}");
-        std::process::exit(1);
-    });
+    let portfolio = std::env::var("PORTFOLIO_DATA_PATH")
+        .map_or_else(|_| load_embedded_portfolio(), |path| load_portfolio(path))
+        .unwrap_or_else(|err| {
+            eprintln!("Startup error: {err}");
+            std::process::exit(1);
+        });
     let state = Arc::new(AppState {
         portfolio,
         rate_limiter: RateLimiter::default(),
@@ -88,13 +86,12 @@ mod tests {
 
     use crate::{
         contact::{ContactFormView, ContactSubmission, RateLimiter},
-        data::{AppState, DataLoadError, load_portfolio},
+        data::{AppState, DataLoadError, load_embedded_portfolio, load_portfolio},
         templates::{IndexTemplate, ProjectDetailTemplate, TechStackTemplate},
     };
 
     fn test_state() -> Arc<AppState> {
-        let portfolio =
-            load_portfolio(super::DEFAULT_DATA_PATH).expect("content/portfolio.toml should load");
+        let portfolio = load_embedded_portfolio().expect("embedded portfolio data should load");
         Arc::new(AppState {
             portfolio,
             rate_limiter: RateLimiter::default(),
@@ -104,6 +101,9 @@ mod tests {
     #[test]
     fn loads_portfolio_toml_and_rejects_missing_file() {
         let state = test_state();
+        let from_file =
+            load_portfolio("content/portfolio.toml").expect("portfolio TOML should load");
+        assert_eq!(from_file.projects.len(), 5);
         assert_eq!(state.portfolio.experiences.len(), 3);
         assert_eq!(state.portfolio.projects.len(), 5);
         assert_eq!(state.portfolio.project_details.len(), 2);
@@ -111,6 +111,13 @@ mod tests {
 
         let missing = load_portfolio("content/does-not-exist.toml");
         assert!(matches!(missing, Err(DataLoadError::Io { .. })));
+    }
+
+    #[test]
+    fn loads_default_portfolio_from_embedded_data() {
+        let portfolio = load_embedded_portfolio().expect("embedded portfolio data should load");
+        assert_eq!(portfolio.projects.len(), 5);
+        assert_eq!(portfolio.project_details.len(), 2);
     }
 
     #[test]

@@ -95,7 +95,23 @@ pub fn load_portfolio(path: impl AsRef<Path>) -> Result<PortfolioData, DataLoadE
         path: path.to_path_buf(),
         source,
     })?;
-    toml::from_str(&raw).map_err(|source| DataLoadError::Parse {
+    parse_portfolio(&raw, path)
+}
+
+/// Loads the default portfolio data embedded in the binary at compile time.
+///
+/// # Errors
+///
+/// Returns [`DataLoadError::Parse`] if the embedded TOML is invalid.
+pub fn load_embedded_portfolio() -> Result<PortfolioData, DataLoadError> {
+    parse_portfolio(
+        include_str!("../content/portfolio.toml"),
+        Path::new("content/portfolio.toml"),
+    )
+}
+
+fn parse_portfolio(raw: &str, path: &Path) -> Result<PortfolioData, DataLoadError> {
+    toml::from_str(raw).map_err(|source| DataLoadError::Parse {
         path: path.to_path_buf(),
         source: Box::new(source),
     })
