@@ -52,9 +52,8 @@ suffix = "+"
 label = "Professional Roles"
 
 [[stats]]
-value = "10"
-suffix = "+"
-label = "Full-Stack Systems Built"
+value = "4"
+label = "Featured Projects"
 
 [[stats]]
 value = "Remote"
@@ -76,7 +75,7 @@ description = "Built a session booking and management system with separate admin
 
 [[experiences]]
 period = "Apr 2022 – Sep 2025"
-title = "Customer Support & Website Tester"
+title = "Chat Support & Website Administrator"
 company = "Hai English Training and Assessment Center"
 meta = "Remote · Contract periods: Apr 2022–Nov 2024, Feb–Sep 2025"
 description = "Handled student inquiries, maintained website content, and followed up on issues with the appropriate staff."
@@ -86,12 +85,13 @@ period = "2026"
 title = "Bachelor of Science in Information Technology"
 company = "Pagadian Capitol College Inc."
 meta = "Pagadian City, Philippines"
+logo = "/static/assets/pagadian-capitol-college-logo.png?v=2"
 
 [[projects]]
 title = "Han12 Study Hub"
 role = "Full-Stack Developer"
 description = "Wi-Fi study session booking and management with admin and customer panels, session timers, and a Windows desktop installer."
-tags = ["Node.js", "Express", "TypeScript", "Electron"]
+tags = ["Node.js", "Express", "TypeScript", "SQLite", "Electron"]
 link_label = "VIEW APP SLIDESHOW"
 link_href = "/projects/han12"
 external = false
@@ -193,14 +193,17 @@ items = [
 
 [[certifications]]
 year = "2026"
-title = "Computer Systems Servicing"
-issuer = "TESDA · National Certificate II"
+title = "Computer Systems Servicing NC II"
+issuer = "MyTESDA · TESDA National Certificate II"
+credential_url = "https://passport.tesda.gov.ph/credentials/25097302010221"
+certificate_page = "https://passport.tesda.gov.ph/Q/TSP3%3A0K0J%2BXCZ3OEI09QBTGMAXFOGUG-YE%3A4IXX1M9PZZPUGP1HAUEGSENEB.I9HFAG1GY5EFUEJR062J9I5*37B2A-NZYOC4V01NFFUJ*C1%2BXCOFST539F6%24V1FUIC42*LCMYLMK%241*2XQ6QLUM%3A7R59PGV94UZONFX5R-XYGBHBY11S%2BKAYOCT3YQQYBHYV%24FQ.N-7YSUBFA6"
+credential_file = "computer-systems-servicing-nc-ii.opencert"
 
 [[project_details]]
 slug = "han12"
 title = "Han12 Study Hub"
 summary = "A Wi-Fi study session booking and management app with customer and admin workflows, live session tracking, and sales reporting."
-tags = ["Node.js", "Express", "TypeScript", "Electron"]
+tags = ["Node.js", "Express", "TypeScript", "SQLite", "Electron"]
 slideshow_aria_label = "Han12 app screenshots. Use the arrow keys, controls, or swipe to browse."
 note = "Use the arrows, keyboard arrow keys, or swipe on a touch screen to explore the customer booking flow and admin tools."
 slides = [

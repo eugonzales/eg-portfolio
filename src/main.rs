@@ -140,12 +140,32 @@ mod tests {
         .expect("index template should render");
 
         assert!(html.contains("Eugene Gonzales"));
-        assert!(html.contains("/static/styles.css?v=17"));
-        assert!(html.contains("/static/script.js?v=6"));
+        assert!(html.contains("/static/assets/Eugene-Gonzales-Resume.pdf?v=2"));
+        assert!(html.contains("Chat Support &#38; Website Administrator"));
+        assert!(html.contains("4</strong><p>Featured Projects</p>"));
+        assert!(html.contains("SQLite"));
+        assert!(html.contains("2026</time>"));
+        assert!(
+            html.contains("Web Developer | n8n AI Automation | Website Admin &amp; Tech Support")
+        );
+        assert!(html.contains("/static/styles.css?v=29"));
+        assert!(html.contains("/static/script.js?v=8"));
         assert!(html.contains("/projects/han12"));
         assert!(html.contains("/projects/omada"));
         assert!(html.contains("/tech-stack"));
-        assert!(html.contains("Computer Systems Servicing"));
+        assert!(html.contains("Computer Systems Servicing NC II"));
+        assert!(html.contains("credential-view-button"));
+        assert!(html.contains("View official certificate"));
+        assert!(html.contains("theme-toggle"));
+        assert!(html.contains("eugene-formal-profile.png?v=1"));
+        assert!(html.contains("alt=\"Eugene Gonzales in formal attire\""));
+        assert!(!html.contains("identity-reveal.png"));
+        assert!(!html.contains("Hover to reveal"));
+        assert!(!html.contains("tesda-digital-skills-passport.png"));
+        assert!(!html.contains("tesda-computer-systems-servicing-nc-ii-qr.png"));
+        assert!(html.contains("Verify on TESDA Passport"));
+        assert!(html.contains("computer-systems-servicing-nc-ii.opencert"));
+        assert!(html.contains("pagadian-capitol-college-logo.png?v=2"));
         assert!(html.contains("id=\"contact-form\""));
     }
 
@@ -170,7 +190,7 @@ mod tests {
 
             assert!(html.contains(expected_title));
             assert!(html.contains(expected_slides));
-            assert!(html.contains("/static/script.js?v=6"));
+            assert!(html.contains("/static/script.js?v=8"));
         }
 
         assert!(portfolio.find_project_detail("unknown").is_none());
@@ -273,6 +293,9 @@ mod tests {
             "/static/styles.css",
             "/static/script.js",
             "/static/assets/Eugene-Gonzales-Resume.pdf",
+            "/static/assets/eugene-formal-profile.png",
+            "/static/assets/pagadian-capitol-college-logo.png",
+            "/static/assets/computer-systems-servicing-nc-ii.opencert",
         ] {
             let response = get_response(path).await;
             assert_eq!(
@@ -309,7 +332,12 @@ mod tests {
 
         for (path, expected_content_type) in [
             ("/static/styles.css", "text/css"),
+            ("/static/assets/eugene-formal-profile.png", "image/png"),
             ("/static/assets/technology-logos/rust.svg", "image/svg+xml"),
+            (
+                "/static/assets/Eugene-Gonzales-Resume.pdf",
+                "application/pdf",
+            ),
         ] {
             let response = get_response(path).await;
             assert_eq!(response.status(), StatusCode::OK);
@@ -331,6 +359,18 @@ mod tests {
 
         let missing = get_response("/static/assets/not-found.svg").await;
         assert_eq!(missing.status(), StatusCode::NOT_FOUND);
+
+        let removed_qr =
+            get_response("/static/assets/tesda-computer-systems-servicing-nc-ii-qr.png").await;
+        assert_eq!(removed_qr.status(), StatusCode::NOT_FOUND);
+
+        let removed_certificate =
+            get_response("/static/assets/tesda-computer-systems-servicing-nc-ii.png").await;
+        assert_eq!(removed_certificate.status(), StatusCode::NOT_FOUND);
+
+        let removed_certificate_image =
+            get_response("/static/assets/tesda-digital-skills-passport.png").await;
+        assert_eq!(removed_certificate_image.status(), StatusCode::NOT_FOUND);
     }
 
     #[tokio::test]

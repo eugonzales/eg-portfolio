@@ -148,6 +148,8 @@ pub struct TimelineEntry {
     pub company: String,
     pub meta: String,
     pub description: Option<String>,
+    #[serde(default)]
+    pub logo: Option<String>,
 }
 
 /// Selects the bespoke CSS/SVG artwork rendered inside a project card.
@@ -198,6 +200,12 @@ pub struct Certification {
     pub year: String,
     pub title: String,
     pub issuer: String,
+    #[serde(default)]
+    pub credential_url: Option<String>,
+    #[serde(default)]
+    pub certificate_page: Option<String>,
+    #[serde(default)]
+    pub credential_file: Option<String>,
 }
 
 /// One screenshot slide inside a project detail slideshow.

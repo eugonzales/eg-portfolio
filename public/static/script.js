@@ -1,34 +1,33 @@
-const avatar = document.querySelector(".avatar");
+const sectionLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+const observedSections = sectionLinks
+  .map((link) => document.getElementById(link.getAttribute("href").slice(1)))
+  .filter(Boolean);
 
-if (avatar) {
-  const hoverSupported = window.matchMedia("(hover: hover) and (pointer: fine)");
+if (observedSections.length && "IntersectionObserver" in window) {
+  const sectionObserver = new IntersectionObserver(
+    (entries) => {
+      const current = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
 
-  const setRevealed = (revealed) => {
-    avatar.classList.toggle("is-revealed", revealed);
-    avatar.setAttribute("aria-pressed", String(revealed));
-    avatar.setAttribute(
-      "aria-label",
-      revealed ? "Show Doomsday portrait" : "Reveal your identity",
-    );
-  };
+      if (!current) {
+        return;
+      }
 
-  avatar.addEventListener("pointerenter", (event) => {
-    if (event.pointerType !== "touch") {
-      setRevealed(true);
-    }
-  });
+      sectionLinks.forEach((link) => {
+        const active = link.getAttribute("href") === `#${current.target.id}`;
+        link.classList.toggle("is-active", active);
+        if (active) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+    },
+    { rootMargin: "-18% 0px -68% 0px", threshold: 0 },
+  );
 
-  avatar.addEventListener("pointerleave", (event) => {
-    if (event.pointerType !== "touch") {
-      setRevealed(false);
-    }
-  });
-
-  avatar.addEventListener("click", (event) => {
-    if (event.detail === 0 || event.pointerType === "touch" || !hoverSupported.matches) {
-      setRevealed(!avatar.classList.contains("is-revealed"));
-    }
-  });
+  observedSections.forEach((section) => sectionObserver.observe(section));
 }
 
 const projectSlideshow = document.querySelector(".project-slideshow");

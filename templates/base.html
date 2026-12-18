@@ -7,8 +7,21 @@
     <title>{% block title %}Eugene Gonzales | Portfolio{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/static/styles.css?v=17" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      (() => {
+        try {
+          const savedTheme = localStorage.getItem("portfolio-theme");
+          const preferredTheme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+          document.documentElement.dataset.theme =
+            savedTheme === "light" || savedTheme === "dark" ? savedTheme : preferredTheme;
+        } catch (error) {
+          console.error("Could not restore the saved theme preference.", error);
+          document.documentElement.dataset.theme = "dark";
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="/static/styles.css?v=29" />
   </head>
   <body>
     <header class="topbar">
@@ -18,14 +31,50 @@
           {% for link in nav.links %}
           <a href="{{ link.href }}">{{ link.label }}</a>
           {% endfor %}
+          <button class="theme-toggle" type="button" aria-label="Toggle color theme" aria-pressed="false">
+            <span class="theme-toggle-icon" aria-hidden="true">◐</span>
+            <span class="theme-toggle-label">Theme</span>
+          </button>
         </div>
       </nav>
     </header>
 
     {% block content %}{% endblock %}
 
+    <script>
+      (() => {
+        const themeToggle = document.querySelector(".theme-toggle");
+        if (!themeToggle) {
+          return;
+        }
+
+        const themeLabel = themeToggle.querySelector(".theme-toggle-label");
+        const updateThemeControl = () => {
+          const isLight = document.documentElement.dataset.theme === "light";
+          themeToggle.setAttribute("aria-label", `Switch to ${isLight ? "dark" : "light"} theme`);
+          themeToggle.setAttribute("aria-pressed", String(isLight));
+          if (themeLabel) {
+            themeLabel.textContent = isLight ? "Light" : "Dark";
+          }
+        };
+
+        updateThemeControl();
+        themeToggle.addEventListener("click", () => {
+          const nextTheme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+          document.documentElement.dataset.theme = nextTheme;
+          updateThemeControl();
+
+          try {
+            window.localStorage.setItem("portfolio-theme", nextTheme);
+          } catch (error) {
+            console.error("Could not save the theme preference.", error);
+          }
+        });
+      })();
+    </script>
+
     {% block scripts %}
-    <script src="/static/script.js?v=6"></script>
+    <script src="/static/script.js?v=8"></script>
     {% endblock %}
   </body>
 </html>

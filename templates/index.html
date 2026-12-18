@@ -4,15 +4,13 @@
     <main class="hero">
       <section class="profile">
         <div class="profile-avatar">
-          <button class="avatar" type="button" aria-label="Reveal your identity" aria-pressed="false">
-            <img class="avatar-doomsday" src="/static/assets/doomsday-default.jpg" alt="" />
-            <img class="avatar-identity" src="/static/assets/identity-reveal.png" alt="" />
-          </button>
-          <span class="avatar-hint">Hover to reveal</span>
+          <div class="avatar">
+            <img class="avatar-formal" src="/static/assets/eugene-formal-profile.png?v=1" alt="Eugene Gonzales in formal attire" />
+          </div>
         </div>
         <div class="identity">
           <h1>Eugene Gonzales <span class="verified" title="Verified">✓</span></h1>
-          <p class="role">IT Support · Full-Stack Web Developer</p>
+          <p class="role">Web Developer | n8n AI Automation | Website Admin &amp; Tech Support</p>
           <div class="socials">
             <a href="https://github.com/eugonzales" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
@@ -36,7 +34,7 @@
           and <strong>Supabase</strong>, while practicing AI automation with <strong>n8n</strong>,
           <strong>Gemini</strong>, and social media platforms.
         </p>
-        <a class="resume-button" href="/static/assets/Eugene-Gonzales-Resume.pdf" target="_blank" rel="noopener noreferrer">View Resume <span>›</span></a>
+        <a class="resume-button" href="/static/assets/Eugene-Gonzales-Resume.pdf?v=2" target="_blank" rel="noopener noreferrer">View Resume <span>›</span></a>
       </section>
 
       <section class="stats">
@@ -50,7 +48,7 @@
       <section class="content-section" id="experience">
         <div class="section-heading">
           <h2>Experience</h2>
-          <a href="/static/assets/Eugene-Gonzales-Resume.pdf" target="_blank" rel="noopener noreferrer">View Resume <span>›</span></a>
+          <a href="/static/assets/Eugene-Gonzales-Resume.pdf?v=2" target="_blank" rel="noopener noreferrer">View Resume <span>›</span></a>
         </div>
         <div class="timeline">
           {% for entry in experiences %}
@@ -173,7 +171,25 @@
         {% for cert in certifications %}
         <article class="credential-card">
           <time>{{ cert.year }}</time>
-          <div><h3>{{ cert.title }}</h3><p>{{ cert.issuer }}</p></div>
+          <div class="credential-details">
+            <div class="credential-header">
+              <div>
+                <h3>{{ cert.title }}</h3>
+                <p>{{ cert.issuer }}</p>
+                {% if let Some(page) = cert.certificate_page %}
+                <a class="credential-view-button" href="{{ page }}" target="_blank" rel="noopener noreferrer">View official certificate ↗</a>
+                {% endif %}
+              </div>
+            </div>
+            <div class="credential-links">
+              {% if let Some(url) = cert.credential_url %}
+              <a href="{{ url }}" target="_blank" rel="noopener noreferrer">Verify on TESDA Passport ↗</a>
+              {% endif %}
+              {% if let Some(file) = cert.credential_file %}
+              <a href="/static/assets/{{ file }}" download>Download OpenCert credential</a>
+              {% endif %}
+            </div>
+          </div>
         </article>
         {% endfor %}
 
@@ -182,10 +198,15 @@
         </div>
         <article class="timeline-entry education-entry">
           <time>{{ education.period }}</time>
-          <div>
-            <h3>{{ education.title }}</h3>
-            <p class="entry-company">{{ education.company }}</p>
-            <p class="entry-meta">{{ education.meta }}</p>
+          <div class="education-content">
+            {% if let Some(logo) = education.logo %}
+            <img class="school-logo" src="{{ logo }}" alt="{{ education.company }} logo" />
+            {% endif %}
+            <div>
+              <h3>{{ education.title }}</h3>
+              <p class="entry-company">{{ education.company }}</p>
+              <p class="entry-meta">{{ education.meta }}</p>
+            </div>
           </div>
         </article>
       </section>

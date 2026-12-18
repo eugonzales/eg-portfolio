@@ -1,0 +1,147 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://trustvc.io/context/render-method-context-v2.json",
+    "https://trustvc.io/context/qrcode-context.json",
+    "https://passport.tesda.gov.ph/contexts/skills-passport/v1"
+  ],
+  "credentialSchema": {
+    "id": "https://passport.tesda.gov.ph/schemas/national-certificate/v1",
+    "type": "JsonSchema"
+  },
+  "credentialStatus": {
+    "id": "https://passport.tesda.gov.ph/status-lists/nc-certificates#103141",
+    "statusListCredential": "https://passport.tesda.gov.ph/status-lists/nc-certificates",
+    "statusListIndex": "103141",
+    "statusPurpose": "revocation",
+    "type": "BitstringStatusListEntry"
+  },
+  "credentialSubject": {
+    "certificateNumber": "25097302010221",
+    "certificateTitle": "Computer Systems Servicing NC II",
+    "certificateType": "NC",
+    "competencies": [
+      {
+        "title": "Participate in workplace communication",
+        "type": "BASIC",
+        "unitCode": "500311105"
+      },
+      {
+        "title": "Work in team environment",
+        "type": "BASIC",
+        "unitCode": "500311106"
+      },
+      {
+        "title": "Practice career professionalism",
+        "type": "BASIC",
+        "unitCode": "500311107"
+      },
+      {
+        "title": "Practice occupational health and safety procedures",
+        "type": "BASIC",
+        "unitCode": "500311108"
+      },
+      {
+        "title": "Terminate and connect electrical wiring and electronic circuits",
+        "type": "COMMON",
+        "unitCode": "ELC724202"
+      },
+      {
+        "title": "Apply quality standards",
+        "type": "COMMON",
+        "unitCode": "ELC315202"
+      },
+      {
+        "title": "Perform computer operations",
+        "type": "COMMON",
+        "unitCode": "ELC311203"
+      },
+      {
+        "title": "Perform mensuration and calculation",
+        "type": "COMMON",
+        "unitCode": "ELC311201"
+      },
+      {
+        "title": "Prepare and interpret technical drawing",
+        "type": "COMMON",
+        "unitCode": "ELC311202"
+      },
+      {
+        "title": "Use hand tools",
+        "type": "COMMON",
+        "unitCode": "ELC724201"
+      },
+      {
+        "title": "Test electronic components",
+        "type": "COMMON",
+        "unitCode": "ELC724205"
+      },
+      {
+        "title": "Maintain and repair computer systems and networks",
+        "type": "CORE",
+        "unitCode": "ELC724334"
+      },
+      {
+        "title": "Set-up computer servers",
+        "type": "CORE",
+        "unitCode": "ELC724333"
+      },
+      {
+        "title": "Set-up computer networks",
+        "type": "CORE",
+        "unitCode": "ELC724332"
+      },
+      {
+        "title": "Install and configure computer systems",
+        "type": "CORE",
+        "unitCode": "ELC724331"
+      }
+    ],
+    "fullName": "Eugene N/A Gonzales",
+    "id": "did:tesda:199a556c-d0d1-70f0-be22-58e8e041a1f7",
+    "jobTitles": [
+      "Computer Assembler",
+      "Computer Service Technician",
+      "Network Technician",
+      "Computer Maintenance Technician"
+    ],
+    "level": "II",
+    "qualCode": "ELCCSS213",
+    "qualificationName": "Computer Systems Servicing NC II",
+    "sector": "Electrical and Electronics",
+    "status": "Active",
+    "type": "Person"
+  },
+  "description": "TESDA NC II issued under the Philippine TVET Qualification Framework",
+  "id": "https://passport.tesda.gov.ph/credentials/25097302010221",
+  "issuer": {
+    "id": "did:web:passport.tesda.gov.ph",
+    "name": "Technical Education and Skills Development Authority"
+  },
+  "name": "Computer Systems Servicing NC II",
+  "proof": {
+    "created": "2026-12-17T06:58:41Z",
+    "cryptosuite": "ecdsa-sd-2023",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "u2V0AhVhAnU7NZ91cDZP3X5VFER1MJnXJ4HML7-Msmz40cWshMRYOyZ3TbgMfve9RunDXB1iTrRHYQUCnI03ylZ5V0zGEvlgjgCQC2xE2pgo9EfH5Q2hN3jkSthLNTxnwmUoWXnmhPFoNsN1YIPyiDryxOm9tH7mJgXjLnsGJ_sUwaBK_EmOW9hTYSSm5mE9YQOQXrxDtAzRIPAu7iBaLLbjthFYH4F4PnyXZno1jYPKbDCz7mcnfwhGm3zoRRb9R4T0ALvRoomAwKxl4OJ4InHBYQJdhwDpQojiuImKk09bmdw3I-EP-GYuAISF24clYgXkZSSfo1nPRQ8jE68_mHQaficioXVz_JC_Df0w1mv9UiiFYQHE-TIVdIqtcT5yP2Dx_iEoXHX763F-yf4ziE8gdSjQrZmza9T0nZfT-fJZIH6aux_1c548f9o9pjjlv3GtAnWZYQKc2VAJ8_KuXdLYfGG-jY1J3GLnN94COiZdWnyXp1Na4AYsI4oe_Wgd9lJ5vDRo5N_4gn7tcUE99XtMSWzZcCZ5YQE445zYm01e96X3J0xKTu1BEroSv-BOX7tR2BJXydx4RW_Q_Aja4dlfLn8tgyQ0LcRzWWnPjL_QiQMNyWAFFY3tYQL7V5x115a7Br8kHz5LvYxSFon7z0pvY-VLzBES9pOuHGBU6LySvTVbw-Pp9IYBkH7jMgpm__as0AkDLlb1677BYQCnUTk6ZprSdXaOn_hkatLFiMkryUA7pHMiU7Q4Bbkn8PimhdHtCDE7CfZ_aqFhaQ2swzcny74pnFr9B4alNBHJYQFiZj-uE1jnl2_O0iGrOMF9Lefk237QT3SrXcurHuGlmaJyFIeEwjBNkY2pMpxdEtRTRLA4DesL1z2GrFYIbyWFYQBgr455TKCWByOvGgVScqMdKaJewPvd7k89jsGa8Y8WpC4ifVZ728SaTJY7P1jM7niuydGS8RyygT2W4vfsGHIVYQIr-gZE1FUfuRueqcscOMjKuHoYGDARsDn1uqNIwWocxatvv-yEJPkoduwiQgUiCWkL4gGG70WESgY8Oy0s2MZlYQPyPEMMhOiBsh4dX3nxW2bkuMlSZK12kjt0ZYh6mBzGCLRqV4T-LvZ73KFhTDErjQP4ZRA-DvMJxuU3idYCzMGtYQMGtlWspuSsO0tNm4DV9uLTS8T8i5AkkNpDBC4lrYXLhM7l_84Qzrpcmt33LNeYVhj17OvUsvDrAD4kM4XWZtdJYQIMjwtFZoptv1eNWanN8g0q4fOA7wuFsYMMtvWnB5Ey9ClyaFdB-Cn-eUcp2yrTFkYI5hG8VD6IebmfEc4AsBdZYQPSTavJnb3k9O1b9s185wIOSd9X0D-ruk781vuiASvGNFDDmX4mOuKTkWyZM7E5oudqThrX8MI2dx-vFPX4Prp5YQKwYhzIo32KGkTBLDjyZfa6owGp8-aw64e9SHoHKM8auNL-4fBKihML-nomYYqSClZIS91a3YdnAVsSB0COEuUVYQBiZXnUpE3ZM95xV1KPwpDoeHtdMET9AzyK6xiRyxycjQ3sdrODNiLsw446pXcFQfDzBA6PbKHxLU4a9v8PrxRlYQGvQeD_UE6LVdrjw5Z96u_EZLw2zxeNScSGhjJR4FEfbdptWV51iJGjztc5yW6zhW-H4nMSAuZdP8ZfBwFVDJkBYQDdvvPvdtzoPU4XNO6Ov02sAYNt3Cy4Wzlm3gXDBRcQUPzEzW1S9JMYnGvYGPIBNVFOo7fl9GsFIBObK5iQluSZYQAQf3U22LRm73KwH_zlzZNZ2LL8yXu8TM_4Ssblbt7NXaBiEsillXe9U_peTacICg3mhwW9yVcZOHVUX_jRsYgJYQPbfA2VQ74naw_cFPhJGeCt0MFWB27DUwJo2F90cVYx_DP5NNopj-j6WbinsZs22R_lxDssYM2IQLBvjFfPdKGRYQERIsLumSaD_haq1_b8KCQY0hoTNndoAushSw88H2cmKf7m89vnQRNPlKTH8sp_5teosPs0JWlAXSItAcPNc9eVYQNaIEcqGwK8PSvj8yv88BOICrFojOPJ3jxd-9vKBj2IyN3vpNEXTdIr7f5qBXAP7_l_10fVI7m_TlsXb-8JXaKdYQBS0Er4MO0JH7n9YvR3rtJtI8Dk6CjRzD4pMT6g9CRPdMiMQY5_cmDkRBc52vvqrRjz4ITm2lBziSWqrxJyJfwlYQKay_bc27j8eh0vwMrE56ZfGYHkyMjmf8XjIvHKZcgfOWoY9G2ix-g7AIN8Ru5KvYWyvZ98vQ9lzygyWl4efu2JYQKErPzhLmqv0rtVIZC1kdOXcg4C2qpChOJD3UpV421BtRmf6aCnRZfqtGQTxDk6da-pvQ4qoftfHeM2u7xFE-7VYQNzQCg70cK4birolDnis4MEwm5CPFvst9x_YFyg3uBaVNXvo3qfr-noJUZCWHsNc_0OqklAOauf0-BgPkWiF1HhYQPKI3mtEYTxbJOo5YkjZ0OsWfmatKdZWtahDdLvUpPf-RhNtbh-spTuOuFm_bpyxxS3-Sxezcp26QIQGEtIoG1BYQE07DKCdeHf6iBgnhAkOdCZuDJDy7oyOEqgxlirfo2LROilfG8rJZalJ3X5XrwqplqOl_Du512d7hHpv2Fg3y_JYQCqxGOJJMG6JxbFDtJDquHPG0dlREolNHRagzlfUnLQOfWsJa2U8D07upVztjumhP_esGUkrwpVGHE18BwbmoetYQJLapHR-_914DyKmlQxqLL7yNfflNptBdgU0uVh5WOsOV9lKyg1FvhA2TRnJ8rAnLsr8ONuGVz4er_T8FTYb6zBYQISWsgR7ZQtkX6tDGaeHDd0UMrQuFrXg1bKT4VCSmdeVGLFx6BC1Lqmid-tfyLx3M4YMM6yUj2lfIVagjaYTwoxYQKqWrYLdnJ38aE1fsjtidEgUdJL1nyhUgc3KIdJVWCeSNz8eKTgHkavaEKeK2R1QiFZni1UIiquIzGg8V91n9RxYQAbMVNpRV8Vlt2MkhDT9oV_Ob_EBst-C1Mgz2dAh3RMXaUAB_SZE60mHaMC_yK62rAuWCiukJQnEAGc0ahJsm0lYQK0y6f4yIMLzDmmwv-UQpuxUXIgGeJTurBSS_e8t9K_YR2o_CYWJtfSt5FO690bkTkQvCS16sQHCuHntOvyi5SJYQLRtoxozMw_vN2l_ltX2NPkO5a1ajoFZMtd1LdLCe27ScHb3GMKrLwlB6gk3PMElBSXpoxZh9oblOmuhC9gFIsxYQObsmOq_QBJzgNnSmcFda74fisAOmOj6Wl6kmrABqmQzBqvdt4ggavVOWpCj4pt0TmFDXrIfY_0MKDWJ-uIgVJhYQGrvO1wj2OPuHLYaErP8bFpS4HbLpiXtiXnpHKl0ao7iR0VVFRfiOQsMHpi2mWab0cuLvH3L7YQ01DLZHaKcrb1YQIbGRczmCJmcFZs2s6K8UNm91lbrH3WSdSeXXUTRhXEDKJUn2FLCh3Lgq8DcV3Jo58ivdCSzUZ46zw_ePxe2wZtYQLb1iWJjRETOh-gjvxUoe2AQZ9isch_xGx353qO1FUssS2NHqDcwIXVm9rUrUmS8AbR__yXuQPk81NPsHX2iF4lYQKLaFxlqUUcTr1Wv4qF6ZEMz4wM3Uc9I_m7vOP5TV27VYU9KZyaQDm-pSHGZQG1zfihpp2ayWCKstLpIrRVURPxYQDfo16yWRF3rphqhcQ2VmHipobkgciac3NSxGPE_OTPqYDWSr_suY7AB0eiv5H0LxmS-WPFJJ-kZtO5nMQcMsmdYQMkfRazZvBDcMbjl5ZlotB9TJ4Od6uL00N7Ni5UliYo6BobP-vTuTbTawoDo7YeqVyfkir44wV2BZz4vtyR4XT1YQH30jMqoiG2yvaeD3LWG2tzztENYQu__bkl73ht_-lDPVykohsNJdx_PvujP2cp5LFcdTxxFfREqc04t4jAU2ttYQF3FSuvkKiz__vWtZEQ0_TA-03P9PNAxL0XyrZzSGnHmWDfW1Es4jZwizhUvkYENaP9XsYr-80lX64JHzepJFqVYQAeh66H3GqUQOWHWcrmaRFUUsE-CIY1ApodmjXgiFJrtLv-R10ZPbvtk5gEp6KCbh-mUxH1xLdk3LwpgL82K_GtYQKNmKt6i13A5hcr759FifSE7z8Xg7FVutTfwx1yCGJ_EakJinMfkhCH4_1EHhcanibi3uaNu_g1vzuYWdvcwDH9YQFcGVEvVDNmLrE-sR4cMdGmXM5_ADmc6QNC-tXXHE5njRCKkzGPPmlVSd7M-teDhZAPP_scMEh2901BTus4EMVdYQA4WU80GnCqrAQuQwBUOv0hVhpU9sTdruniCsjOGdEg4dPoKenmU1s7vuNNZGDGxnmEr7bfcOk_UXpgPGw688zFYQM-QLFLnAoRewSbeiCxdqXZGeRQ29L3h4Gp6PvVEc-Z4UL9GK9bRbMxCK8e1DJxcllsaCxXQQ9SLb6MuWk3K-yVYQKk-BctwN29qM-SZf2-Ja4Mi3hczoBNJy2JgsL8uzQcFfW1I5a2ZKKjXs2fCwNY1a433SE-jFrTGuvPPm6cUNcFYQJxjJb7pChamCp5VQ9TbnQWi1hWGanM9_sctW58s-OgASGtOpJaFdZoEBrW_lxFrzUqYve7WYyYFpqN7azcLbp1YQOrGc2fPVNsZCfK-1qTu0focm6OvGJ11qXkKX9-JfVrcDLviN_oOtI2OQECmRy1_WIXkf-RFL7bj7rQug7qyMbJYQAE_Tj7MRGMC99XHbwGrtkFuWMMiCTF_f2BsvthN7fI6Or6zG7vOqqO7xPQrbocqLZhnrnRG_ZfrLu6R3ejmZQdYQGet1fsk4AgF1HeCbgOUNZU381inuqVyTPouqu7lmbFgV-nYiPiCUXT267YYASHT9mexUOlxLupfTpzS0ALunQNYQADc2ZzN3dH50DMYyXYxNqSVfiJ8SZN9WqnYPr4e4etcTP1SL6IKhhS9STYgMnOrZXeTiZWKl2HXDhmcm7BSGFpYQMS78FeKQHiaYWhbKs2iqanJ_NeVdaEkSAtl9k9yl_QqOfk1_bejhoiNGBNlKTbgL3eQKgW1TgIVKfsbhPwt2opYQBSmgD3AHBYWuK4SL7Fl4-GRvnqdWSqx6wj34TbVAW6AZnJb7b9jdb79FLZNto_7iUxDU77cwwrX6a3_a-cRmW5YQPIW4KRy2nUG7OvQoJmEZQAc4NeCFeFkK3OhRr3KYvIsUXelDL7CLKh68RcPPjWCNKu2O62vFKFaPGZjW-UWR-pYQM9YTcDgsuFq2xtR-A-_gEUv7JXHm46fICRmrY3da4TjTZSz9l8DjtUxMiwReFS-0oYaXRV8GwovyetSCKt6ttJYQDU3HJAUbVTuS90VS5m72fM4QJ1zQEBXChpDvZmps9SbJgklNm1CwrYLZHq0ymk-6fpOYe2NfOc1ptXE6VKKK05YQG3ohnkW6U27mN-FGQHxpYJ1wkNHl1eRyY3mS1IV7Uj2VCIG1CwgSkQO2PHmzN9-0E0voHN2C0BDt9z7TN-R8GhYQJjI3-zcZhZwS_X64SgaTNZE1jVWLRqjZV6YAsUWSbGXa5j5AN4AbczWBRdRa5hh0gOfvXhmvjAFEkH4ScupEJdYQO9lOcn4P6oEkIb0bq6nO_h9OL-hIldMxeb-lWp54-YXdF1RyfDfUG9hVd7uCCvab-0x30o_wW4oopyTRMu3A5RYQCbEifIrPyMbTSFaoIDZbphqtVPd-Qz6r-Abj3sRMDSXE3OobG6h32cDOuXamivu5yQJafRq1X1_rSIifQlhm9ZYQP-_AFsYPnzLFNxmi6WLPLusIZvhTSKM3CByYipFgUAONO1ov3yH1MsasOqqrqAXXatUcxqLUQYtEqsmEkmoSZFYQEwyxSGpPyRfIhnqAA4cxloznZHO_894_WkWZ-wW85y-AN4LEvoFOUkUtGmzUayDST7qc3TOW3rBpJ8CrIAwxZtYQN9xLAA-McqKofjnD6M5gld88yEJ03_L0QWFJNj_VTNSI_AtXUj2wIt8E9w7FMR3HLapoQOWEY9LcCtZ3QqOvPJYQI_qTExhoScZCbznCMA41sMpDeZ_RN-z6Sx1-BmRGYD3FmU0yp841aSZMhj3DCCCovEZA-EZj21kKwrPNXAVHg5YQA6HwFCAVB6UBouOn499rkm3adqbz4_Vcgf60zgEJ5m9CfIN8CMX4PFVbpkUieFBTtteajne5U1gyZ6A9tM9uE9YQB4GH44JhIc55KXkzdOpsAsNx09afCKggphrAs49aFMsEChgPqqhVK8SuKuQQ2Uyg8i4A2EaGMugCidd9MPIdvlYQB73eBY7vcBDco7Q6rULjO-pmpzSGdDeOge1oK5jANKyFGE_W4K1Lkoe7iPi5XEIHmYgshFwKbJCMZV6tiFmqbtYQHCrbNj3G3j6llruoJlQet0pUrMTEZjyJW8f5ep6OSamL-KnDOy2mRzCYPPNhShoRshmwHbrIBh8E0ZU-yQsxF5YQOI7s4JD4zwhsFYNwCF5oRBmD05jv4Pz1koUq05wz5tcJD7GIIRB7K3eoVZC71R_Sr79flREojfWFT1Ovr1EdGJYQFNDqrirN9Deb200SiUmYpgkF0ENcTMS6h79pBHxGnrcYWvpmctD2k2v1v3D6WO7yLDfuUcERORkamUe1i51kE9YQKxfDoUNUOHL7N9Frgef3n4gyTuySr_X9-Eqy0gYhpWWcntJbXVofgHvIrTlVUt-LzxJolD8GkJJ1pb8GquTRy9YQF28W12noKtk_a47ygxBDZdtsEZaG3FB6fvQ4xwoq3oVNZprVeSW-GU4nbE1_fGaIAgVNok4E_dUaV0_DKbGz3JYQO_xIwAuTqXBVxntD0k_p4zFgzlegWS9Tuxy-RRem6XJaBFM7-Ips-VCV0L9Ri75Cbll3kHdVjuR78QODYlKK1BYQMfCCtcdTNuQOexSHbjgzMez9oPVmabLfydZL6OUKmQtAFOrkkks7lRTwyaUTsbtoPB1nL1UpKz2y78WXx48sIJYQMoOPwuGuW5ZbaYduwxOsneCbZBV7z5RERmI5DRIJSq4bkJH-7sLI2zGyu65OJzZNC17FOQ7e6l7SuHGU3dmpuOGZy9pc3N1ZXJqL3ZhbGlkRnJvbWsvdmFsaWRVbnRpbHEvY3JlZGVudGlhbFN0YXR1c20vcmVuZGVyTWV0aG9kZy9xckNvZGU",
+    "type": "DataIntegrityProof",
+    "verificationMethod": "did:web:passport.tesda.gov.ph#tesda-main-2026-ecdsa-sd"
+  },
+  "qrCode": {
+    "type": "TrustVCQRCode",
+    "uri": "HTTPS://PASSPORT.TESDA.GOV.PH/Q/TSP3:0K0J+XCZ3OEI09QBTGMAXFOGUG-YE:4IXX1M9PZZPUGP1HAUEGSENEB.I9HFAG1GY5EFUEJR062J9I5*37B2A-NZYOC4V01NFVVJ*C1+XC68F*38OHRDGR0FN4SURQ7E674H2UOY8Q217S:5S0QP9*RT99JLNSW22OF207BXTTXAT6YNQK4FDKBO5M6Z1A0RBZZFTCRB*J"
+  },
+  "renderMethod": [
+    {
+      "id": "https://passport.tesda.gov.ph/renderer",
+      "templateName": "TESDA_NATIONAL_CERTIFICATE",
+      "type": "EMBEDDED_RENDERER"
+    }
+  ],
+  "type": [
+    "VerifiableCredential",
+    "TesdaNationalCertificate"
+  ],
+  "validFrom": "2025-10-24T00:00:00Z",
+  "validUntil": "2030-10-23T23:59:59Z"
+}
