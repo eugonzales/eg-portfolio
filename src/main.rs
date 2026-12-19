@@ -148,8 +148,9 @@ mod tests {
         assert!(
             html.contains("Web Developer | n8n AI Automation | Website Admin &amp; Tech Support")
         );
-        assert!(html.contains("/static/styles.css?v=29"));
+        assert!(html.contains("/static/styles.css?v=30"));
         assert!(html.contains("/static/script.js?v=8"));
+        assert!(html.contains("mia-kape-poster.png?v=1"));
         assert!(html.contains("/projects/han12"));
         assert!(html.contains("/projects/omada"));
         assert!(html.contains("/tech-stack"));
@@ -296,6 +297,7 @@ mod tests {
             "/static/assets/eugene-formal-profile.png",
             "/static/assets/pagadian-capitol-college-logo.png",
             "/static/assets/computer-systems-servicing-nc-ii.opencert",
+            "/static/assets/mia-kape-poster.png",
         ] {
             let response = get_response(path).await;
             assert_eq!(
@@ -333,6 +335,7 @@ mod tests {
         for (path, expected_content_type) in [
             ("/static/styles.css", "text/css"),
             ("/static/assets/eugene-formal-profile.png", "image/png"),
+            ("/static/assets/mia-kape-poster.png", "image/png"),
             ("/static/assets/technology-logos/rust.svg", "image/svg+xml"),
             (
                 "/static/assets/Eugene-Gonzales-Resume.pdf",
